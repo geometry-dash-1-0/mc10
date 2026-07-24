@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Minecraft 1.0 Demo</title>
+    <!-- Load CheerpJ WebAssembly JVM Engine -->
+    <script src="https://leaningtech.com"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #111;
+        }
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Render window for the WebAssembly graphics engine -->
+        <canvas id="cheerpj-display" width="854" height="480"></canvas>
+    </div>
+
+    <script>
+        // Start the internal WebAssembly JVM
+        cheerpjInit({
+            // Tells CheerpJ to load the wrapper file straight from your own repository
+            preloadJar: ["/app/browsercraft.jar"]
+        }).then(function() {
+            // Executes the wrapper, specifying version 1.0 to download game files locally
+            cheerpjRunMain("com.leaningtech.browsercraft.Main", "/app/browsercraft.jar", "--version", "1.0");
+        });
+    </script>
+
+</body>
+</html>
