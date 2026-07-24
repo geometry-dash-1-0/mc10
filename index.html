@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Minecraft 1.0 Demo</title>
-    <!-- Load CheerpJ WebAssembly JVM Engine -->
-    <script src="https://leaningtech.com"></script>
+    <title>Minecraft 1.0 Demo</title>
+    
+    <!-- FIXED: Pointing to the active stable CDN version path -->
+    <script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
+    
     <style>
         body, html {
             margin: 0;
@@ -15,30 +17,35 @@
             overflow: hidden;
             background-color: #111;
         }
-        #game-container {
+        #cheerpj-container {
             width: 100vw;
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
         }
     </style>
 </head>
 <body>
 
-    <div id="game-container">
-        <!-- Render window for the WebAssembly graphics engine -->
-        <canvas id="cheerpj-display" width="854" height="480"></canvas>
-    </div>
+    <div id="cheerpj-container"></div>
 
     <script>
-        // Start the internal WebAssembly JVM
+        // Dynamically calculate the precise GitHub Pages sub-folder path
+        const repoPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+        
+        // Double check this matches your exact filename in GitHub (case-sensitive)
+        const jarName = "browsercraft.jar"; 
+
+        // Initializing via version 4.x promises syntax
         cheerpjInit({
-            // Tells CheerpJ to load the wrapper file straight from your own repository
-            preloadJar: ["/app/browsercraft.jar"]
+            displayContainer: document.getElementById("cheerpj-container")
         }).then(function() {
-            // Executes the wrapper, specifying version 1.0 to download game files locally
-            cheerpjRunMain("com.leaningtech.browsercraft.Main", "/app/browsercraft.jar", "--version", "1.0");
+            const absoluteJarUrl = window.location.origin + repoPath + "/" + jarName;
+            const virtualDiskPath = "/app" + repoPath + "/" + jarName;
+
+            // Mount your self-hosted jar directly into the WASM disk
+            cheerpjCreateGCObject(absoluteJarUrl, virtualDiskPath).then(function() {
+                // Execute the wrapper main class execution script
+                cheerpjRunMain("com.leaningtech.browsercraft.Main", virtualDiskPath, "--version", "1.0");
+            });
         });
     </script>
 
