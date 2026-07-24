@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minecraft 1.0 Demo</title>
-    
-    <!-- FIXED: Pointing to the active stable CDN version path -->
+    <!-- Modern CheerpJ 4.3 Runtime Loader Entry Point -->
     <script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
-    
     <style>
         body, html {
             margin: 0;
@@ -28,25 +26,27 @@
     <div id="cheerpj-container"></div>
 
     <script>
-        // Dynamically calculate the precise GitHub Pages sub-folder path
-        const repoPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-        
-        // Double check this matches your exact filename in GitHub (case-sensitive)
-        const jarName = "browsercraft.jar"; 
+        (async function() {
+            // 1. Calculate your precise GitHub repository subfolder route dynamically
+            const repoPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+            
+            // 2. IMPORTANT: Change this name if your file in the repo has a different capitalization!
+            const jarName = "browsercraft.jar"; 
 
-        // Initializing via version 4.x promises syntax
-        cheerpjInit({
-            displayContainer: document.getElementById("cheerpj-container")
-        }).then(function() {
-            const absoluteJarUrl = window.location.origin + repoPath + "/" + jarName;
+            // 3. Initialize the WebAssembly engine using CheerpJ 4.x async architecture
+            await cheerpjInit({
+                displayContainer: document.getElementById("cheerpj-container")
+            });
+
+            // 4. In CheerpJ 4.x, files in your repo folder are mapped onto the /app/ virtual path.
+            // This builds the virtual disk address: /app/your-repository-name/browsercraft.jar
             const virtualDiskPath = "/app" + repoPath + "/" + jarName;
 
-            // Mount your self-hosted jar directly into the WASM disk
-            cheerpjCreateGCObject(absoluteJarUrl, virtualDiskPath).then(function() {
-                // Execute the wrapper main class execution script
-                cheerpjRunMain("com.leaningtech.browsercraft.Main", virtualDiskPath, "--version", "1.0");
-            });
-        });
+            console.log("Loading Java Jar From Path:", virtualDiskPath);
+
+            // 5. Execute the game's initialization runtime engine entry point class 
+            cheerpjRunMain("com.leaningtech.browsercraft.Main", virtualDiskPath, "--version", "1.0");
+        })();
     </script>
 
 </body>
